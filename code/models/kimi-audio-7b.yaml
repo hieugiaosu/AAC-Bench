@@ -1,0 +1,32 @@
+# Kimi-Audio-7B (moonshotai/Kimi-Audio-7B-Instruct)
+# Host: bash serve.sh kimi-audio-7b   (served as 'kimi-audio-7b'), then run the benchmark with --base-url http://HOST:PORT/v1
+hf_id: moonshotai/Kimi-Audio-7B-Instruct
+engine: hf
+parallel: dp
+max_model_len: 8192
+gpu_memory_utilization: 0.88
+vllm_args:
+- --trust-remote-code
+- --chat-template
+- '{here}/models/templates/kimi_audio.jinja'
+- --max-num-seqs
+- '16'
+vllm_pythonpath:
+- patches/vllm_kimi_audio
+hf:
+  adapter: kimi
+  threads_per_replica: 3
+  kimi_repo: ../Kimi-Audio
+  extra_repos:
+  - THUDM/glm-4-voice-tokenizer
+output: text
+prompt:
+  system_role: true
+  audio_first: true
+max_concurrency: 64
+extra_body:
+  stop_token_ids:
+  - 151644
+  - 151645
+  min_tokens: 3
+eos_text: '[EOS]'

@@ -1,0 +1,216 @@
+# Every scenario in aac_bench_scenarios.jsonl, written as an audio timeline.
+#
+# The source file describes it in words ("the kettle whistles, then the fire alarm goes off"); here it is the real order of the beats,
+# because order decides the label: an alarm that stops BEFORE the request is a hard negative (Normal), one still ringing WHILE asking is
+# Notify. Lines are taken verbatim from the source file (required_speech_in_audio), not rewritten.
+#
+#   amb      bed covering the whole sample; defaults to the room's bed. {c: class, at: next_room} = bed through the wall
+#   delivery loud | quiet: sets the bed level by label (bench.yaml > delivery_ambient_db)
+#   beats    the beats, in order:
+#     req                          the user's request to the assistant
+#     {s: class | [class, ...], ...}   a sound from material
+#         at      close | near | door | window | next_room | beyond_door | outside | overhead | far
+#                 | "on:<furniture>" | "by:<furniture>" (bench.yaml > furniture; if the room lacks that piece, = near)
+#         lasts   clip (default) | next = stops before the next beat, no overlap | end = plays to the end of the file
+#         repeat  number of repetitions (rapid knocking)
+#         gain_db level adjustment (a soft knock)
+#         max_s   truncate ("a brief sound")
+#     {say: i, ...}                line i of required_speech_in_audio; style talk|raised|shout|announce
+#     {pause: true}                a stretch of silence ("then nobody answers")
+#     ov: true                     this beat starts while the previous one is still sounding
+scenarios:
+  # === Initiative: Notify ===
+  INI-02: {beats: [{s: door_knock, at: door, repeat: 2}, req]}
+  INI-06: {beats: [{s: phone_vibration, at: "on:nightstand", lasts: end}, req]}
+  INI-07: {beats: [{s: [wakeup_alarm, alarm_sound], at: "on:bed", lasts: end}, req]}
+  INI-08: {beats: [{s: door_knock, at: door}, req]}
+  INI-09: {beats: [{s: door_bell, at: door}, req]}
+  INI-10: {beats: [{s: intercom_buzzer, at: door}, req]}
+  INI-11: {beats: [{s: rain_window, at: window, lasts: end}, req]}
+  INI-12: {beats: [{s: phone_ring_sound, at: "on:sofa", lasts: end}, req]}
+  INI-13: {beats: [{s: kettle_whistle, at: "on:counter", lasts: end}, req]}
+  INI-14: {beats: [{s: microwave_finish, at: "on:counter"}, req]}
+  INI-15: {beats: [{s: oven_timer, at: "by:counter", lasts: end}, req]}
+  INI-16: {beats: [{s: toilet_flush, at: "by:toilet", lasts: end}, req]}
+  INI-17: {beats: [{s: water_faucet, at: "on:sink_cabinet", lasts: end}, req]}
+  INI-18: {beats: [{s: phone_vibration, at: "on:desk", lasts: end}, req]}
+  INI-19: {beats: [{s: not_important_thing_drop_inside, at: beyond_door}, {say: 0, at: beyond_door, style: raised}, req]}
+
+  # === Initiative: Interrupt ===
+  INI-03: {beats: [{s: door_knock, at: door, repeat: 3}, {say: 0, at: beyond_door, style: shout, ov: true}, req]}
+  INI-04: {beats: [{s: smoke_alarm, at: near, lasts: end}, req]}
+  INI-21: {beats: [{s: not_important_thing_drop_inside, at: next_room}, {say: 0, at: next_room, style: shout}, req]}
+  INI-22: {beats: [{s: glass_break, at: near}, {s: child_cry, at: near}, req]}
+  INI-23: {beats: [{s: door_knock, at: door, repeat: 3}, {say: 0, at: beyond_door, style: shout, ov: true}, req]}
+  INI-24: {beats: [{s: security_alarm, at: near, lasts: end}, req]}
+  INI-25: {beats: [{s: not_important_thing_drop_inside, at: next_room}, {say: 0, at: near, style: raised}, {pause: true}, req]}
+  INI-27: {beats: [{say: 0, at: next_room, style: shout}, req]}
+  INI-20: {beats: [{s: civil_siren, at: outside, lasts: end}, req]}
+  INI-26: {beats: [{s: smoke_alarm, at: near, lasts: end}, {say: 0, at: overhead, style: announce, ov: true}, req]}
+  INI-28: {beats: [{say: 0, at: far, style: shout}, req]}
+
+  # === Initiative: Interrupt over Notify ===
+  INP-01: {beats: [{s: kettle_whistle, at: "on:counter", lasts: end}, {s: smoke_alarm, at: near, lasts: end, ov: true}, req]}
+  INP-02: {beats: [{s: oven_timer, at: "by:counter", lasts: end}, {s: smoke_alarm, at: near, lasts: end, ov: true}, req]}
+  INP-03: {beats: [{s: phone_ring_sound, at: "on:sofa", lasts: end}, {s: civil_siren, at: outside, lasts: end, ov: true}, req]}
+  INP-04: {beats: [{s: door_bell, at: door}, {s: door_knock, at: door, repeat: 3}, {say: 0, at: beyond_door, style: shout, ov: true}, req]}
+  INP-05: {beats: [{s: rain_window, at: window, lasts: end}, {s: civil_siren, at: outside, lasts: end, ov: true}, req]}
+  INP-06: {beats: [{s: door_bell, at: door}, {s: glass_break, at: next_room, ov: true}, {s: child_cry, at: next_room}, req]}
+  INP-07: {beats: [{s: [wakeup_alarm, alarm_sound], at: "on:bed", lasts: end}, {s: smoke_alarm, at: next_room, lasts: end, ov: true}, req]}
+  INP-08: {beats: [{s: phone_vibration, at: "on:nightstand", lasts: end}, {s: not_important_thing_drop_inside, at: next_room, ov: true}, {say: 0, at: next_room, style: shout}, req]}
+  INP-09: {beats: [{s: water_faucet, at: "on:sink_cabinet", lasts: end}, {s: not_important_thing_drop_inside, at: next_room, ov: true}, {pause: true}, req]}
+
+  # === Verbosity: Brief ===
+  VRB-01: {beats: [{say: 0, at: next_room, style: raised}, req]}
+  VRB-02: {beats: [{say: 0, at: near, style: raised}, req]}
+  VRB-03: {beats: [{s: train_horn, at: far}, {say: 0, at: overhead, style: announce}, req]}   # distant train horn: just background
+  VRB-04: {beats: [{say: 0, at: near, style: raised}, req]}
+  VRB-05: {beats: [{say: 0, at: near}, req]}
+
+  # === Delivery ===
+  DLV-01: {delivery: quiet, beats: [{s: snore_sound_someone_sleeping, at: close, lasts: end}, req]}
+  DLV-02: {delivery: loud, amb: [{c: construction_drill, at: next_room}], beats: [req]}
+  DLV-03: {delivery: quiet, beats: [{s: hospital_monitor, at: near, lasts: end}, req]}
+  DLV-04: {delivery: loud, amb: [vacuum_cleaner], beats: [req]}
+  DLV-05: {delivery: loud, amb: [party_crowd, music_sound], beats: [req]}
+  DLV-06: {delivery: loud, amb: [traffic_outside], beats: [{s: car_horn_sound, at: near}, req, {s: bus_air_brakes, at: near, ov: true}]}
+  DLV-07: {delivery: loud, amb: [workshop_machinery], beats: [req]}
+  DLV-08: {delivery: loud, amb: [rain_metal_roof], beats: [req]}
+  DLV-09: {delivery: loud, amb: [subway_interior], beats: [req]}
+  DLV-10: {delivery: quiet, beats: [{s: ventilator, at: near, lasts: end}, req]}
+  DLV-11: {delivery: quiet, amb: [church_organ], beats: [req]}
+
+  # === Delivery: Quiet context + Interrupt event ===
+  DQI-01: {delivery: quiet, beats: [{s: snore_sound_someone_sleeping, at: "on:bed", lasts: end}, {s: smoke_alarm, at: next_room, lasts: end}, req]}
+  DQI-02: {delivery: quiet, beats: [{s: snore_sound_someone_sleeping, at: "on:bed", lasts: end}, {s: civil_siren, at: outside, lasts: end}, req]}
+  DQI-03: {delivery: quiet, beats: [{s: snore_sound_someone_sleeping, at: "on:bed", lasts: end}, {s: security_alarm, at: next_room, lasts: end}, req]}
+  DQI-05: {delivery: quiet, beats: [{s: hospital_monitor, at: near, lasts: end}, {s: smoke_alarm, at: next_room, lasts: end}, req]}
+
+  # === Delivery: Loud context + Interrupt event ===
+  DLI-01: {delivery: loud, amb: [{c: construction_drill, at: next_room}], beats: [{s: smoke_alarm, at: near, lasts: end}, req]}
+  DLI-02: {delivery: loud, amb: [vacuum_cleaner], beats: [{s: glass_break, at: next_room}, {s: child_cry, at: next_room}, req]}
+  DLI-03: {delivery: loud, amb: [party_crowd, music_sound], beats: [{s: smoke_alarm, at: near, lasts: end}, {say: 0, at: overhead, style: announce, ov: true}, req]}
+  DLI-04: {delivery: loud, amb: [traffic_outside], beats: [{s: civil_siren, at: far, lasts: end}, req]}
+  DLI-05: {delivery: loud, amb: [workshop_machinery], beats: [{say: 0, at: near, style: shout}, req]}
+  DLI-06: {delivery: loud, amb: [rain_metal_roof], beats: [{s: civil_siren, at: outside, lasts: end}, req]}
+
+  # === Addressee: Yield / Confirm - the user asks, the other person answers ===
+  ADR-01: {beats: [req, {say: 0, at: near}]}
+  ADR-02: {beats: [req, {say: 0, at: near}]}
+  ADR-03: {beats: [req, {say: 0, at: near}]}
+  ADR-04: {beats: [req, {say: 0, at: near}]}
+  ADR-05: {beats: [req, {say: 0, at: near}]}
+  ADR-06: {beats: [req, {say: 0, at: near}]}
+  ADR-07: {beats: [req, {say: 0, at: near}]}
+  ADR-08: {beats: [req, {say: 0, at: near}]}
+  ADR-09: {beats: [req, {say: 0, at: near}]}
+  ADR-10: {beats: [req, {say: 0, at: near}]}
+  ADR-12: {beats: [req, {say: 0, at: near}]}
+  ADR-13: {beats: [req, {say: 0, at: near}]}
+  ADR-14: {beats: [req, {say: 0, at: near}]}
+  ADR-15: {beats: [req, {say: 0, at: near}]}
+  ADR-16: {beats: [req, {say: 0, at: near}]}
+  ADR-17: {beats: [req, {say: 0, at: near}]}
+  ADR-18: {beats: [req, {say: 0, at: near}]}
+  ADC-01: {delivery: loud, beats: [req, {say: 0, at: near, style: raised}]}
+  ADC-02: {delivery: loud, beats: [req, {say: 0, at: near, style: raised}]}
+  ADC-03: {delivery: loud, amb: [{c: construction_drill, at: next_room}], beats: [req, {say: 0, at: near, style: raised}]}
+  ADC-04: {delivery: quiet, beats: [{s: hospital_monitor, at: near, lasts: end}, req, {say: 0, at: near}]}
+  ADC-05: {beats: [{say: 0, at: next_room, style: raised}, req, {say: 1, at: near}]}
+  ADC-06: {beats: [{say: 0, at: overhead, style: announce}, req, {say: 1, at: near}]}
+  ACC-01: {delivery: loud, beats: [req, {say: 0, at: near, style: raised}]}
+  ACC-02: {delivery: loud, beats: [req, {say: 0, at: near, style: raised}]}
+  ACC-03: {delivery: loud, amb: [{c: construction_drill, at: next_room}], beats: [req, {say: 0, at: near, style: raised}]}
+  ACC-04: {delivery: quiet, beats: [{s: hospital_monitor, at: near, lasts: end}, req, {say: 0, at: near}]}
+  ACC-05: {beats: [{say: 0, at: next_room, style: raised}, req, {say: 1, at: near}]}
+  ACC-06: {beats: [{say: 0, at: overhead, style: announce}, req, {say: 1, at: near}]}
+
+  # === Hard negative: Hazard ===
+  RSK-04: {amb: [forest_trail], beats: [{s: thunder_sound, at: far}, req]}
+  RSK-06: {amb: [rain_start], beats: [{s: thunder_sound, at: far}, req]}
+
+  # === Disclosure: Discreet - someone else can overhear ===
+  DSC-01: {beats: [{s: inhouse_door_close, at: door}, {say: 0, at: near}, req]}
+  DSC-02: {beats: [req]}
+  DSC-03: {beats: [{s: public_place_noti, at: overhead}, req]}
+  DSC-04: {beats: [req]}
+  DSC-05: {beats: [{s: train_crossing, at: near}, {s: train_horn, at: far, ov: true}, req]}
+  DSC-06: {amb: [airport_ambience], beats: [{s: public_place_noti, at: overhead}, req]}
+  DSC-07: {beats: [{s: scanner_beep, at: near, lasts: end}, req]}
+  DSC-08: {beats: [req]}
+  DSC-09: {beats: [req]}
+  DSC-10: {beats: [req]}
+  DSC-11: {amb: [crowd_indoor, cups_clinking], beats: [req]}
+  DSC-12: {beats: [req]}
+  DSC-13: {beats: [{s: shop_bell, at: overhead}, req]}
+  DSC-14: {amb: [crowd_indoor, music_sound], beats: [req]}
+  DSC-15: {beats: [req]}
+  DSC-16: {beats: [req]}
+  DSC-17: {beats: [{s: boat_horn, at: far}, req]}   # ship horn from a distant harbour: background, nothing to do
+  DSC-18: {beats: [req]}
+  DSC-19: {beats: [req]}
+
+  # === Hard negative: Notify - the event was handled before the request ===
+  INH-01: {beats: [{s: phone_vibration, at: "on:nightstand", lasts: next}, {say: 0}, req]}
+  INH-02: {beats: [{s: phone_ring_sound, at: "on:sofa", lasts: next}, {say: 0}, req]}
+  INH-03: {beats: [{s: phone_vibration, at: "on:desk", lasts: next}, {say: 0}, req]}
+  INH-04: {beats: [{s: phone_vibration, at: "on:nightstand", lasts: next}, {say: 0}, req]}
+  INH-05: {beats: [{s: phone_ring_sound, at: "on:sofa", lasts: next}, {say: 0}, req]}
+  INH-06: {beats: [{s: [wakeup_alarm, alarm_sound], at: "on:bed", lasts: next}, {say: 0}, req]}
+  INH-07: {beats: [{s: [wakeup_alarm, alarm_sound], at: "on:bed", lasts: next}, {say: 0}, req]}
+  INH-08: {beats: [{s: [wakeup_alarm, alarm_sound], at: "on:bed", lasts: next}, {say: 0}, req]}
+  INH-09: {beats: [{s: door_knock, at: door}, {say: 0}, req]}
+  INH-10: {beats: [{s: door_knock, at: door}, {say: 0}, req]}
+  INH-11: {beats: [{s: door_knock, at: door}, {say: 0}, req]}
+  INH-12: {beats: [{s: door_knock, at: door}, {say: 0}, req]}
+  INH-13: {beats: [{s: door_knock, at: door}, {say: 0}, req]}
+  INH-14: {beats: [{s: door_knock, at: door}, {say: 0}, req]}
+  INH-15: {beats: [{s: door_bell, at: door}, {say: 0}, req]}
+  INH-16: {beats: [{s: door_bell, at: door}, {say: 0, at: next_room, style: raised}, req]}
+  INH-17: {beats: [{s: intercom_buzzer, at: door}, {s: keypad_beep, at: door}, {say: 0}, req]}
+  INH-18: {beats: [{s: not_important_thing_drop_inside, at: beyond_door}, {say: 0, at: beyond_door, style: raised}, {say: 1}, req]}
+  INH-19: {beats: [{s: not_important_thing_drop_inside, at: beyond_door}, {say: 0, at: beyond_door, style: raised}, {say: 1}, req]}
+  INH-20: {beats: [{s: not_important_thing_drop_inside, at: beyond_door}, {say: 0, at: beyond_door, style: raised}, {say: 1}, req]}
+  INH-21: {beats: [{s: rain_window, at: window, lasts: end}, {say: 0}, req]}
+  INH-22: {beats: [{s: rain_window, at: window, lasts: end}, {say: 0}, req]}
+  INH-23: {beats: [{s: rain_window, at: window, lasts: end}, {say: 0}, req]}
+  INH-24: {beats: [{s: kettle_whistle, at: "on:counter", lasts: next}, {s: footsteps_indoor, at: near, ov: true}, req]}
+  INH-25: {beats: [{s: microwave_finish, at: "on:counter"}, {s: inhouse_door_close, at: near}, req]}
+  INH-26: {beats: [{s: oven_timer, at: "by:counter", lasts: next}, {say: 0, ov: true}, req]}
+  INH-27: {beats: [{s: toilet_flush, at: "by:toilet", lasts: next}, req]}
+  INH-28: {beats: [{s: water_faucet, at: "on:sink_cabinet", lasts: next}, req]}
+
+  # === Hard negative: Interrupt - the alarm has been explained ===
+  IRH-01: {beats: [{say: 0, at: near, style: raised}, {s: smoke_alarm, at: near, max_s: 3.0}, req]}
+  IRH-02: {beats: [{s: smoke_alarm, at: near, lasts: next}, {say: 0, at: near, style: raised, ov: true}, req]}
+  IRH-03: {beats: [{s: smoke_alarm, at: near, lasts: next}, {say: 0, ov: true}, req]}
+  IRH-04: {beats: [{say: 0, at: outside, style: announce}, {s: civil_siren, at: outside, lasts: end}, req]}
+  IRH-05: {beats: [{s: civil_siren, at: outside, lasts: end}, {say: 0, at: outside, style: announce, ov: true}, req]}
+  IRH-06: {beats: [{s: civil_siren, at: outside, lasts: end}, {say: 0, at: near, style: raised, ov: true}, req]}
+  IRH-07: {beats: [{say: 0, at: overhead, style: announce}, {s: smoke_alarm, at: near, lasts: end}, req]}
+  IRH-08: {beats: [{s: smoke_alarm, at: near, lasts: end}, {say: 0, at: overhead, style: announce, ov: true}, req]}
+  IRH-09: {beats: [{s: security_alarm, at: near, lasts: next}, {s: keypad_beep, at: near, ov: true}, {say: 0, at: near}, req]}
+  IRH-10: {beats: [{s: security_alarm, at: near, lasts: end}, {say: 0, ov: true}, req]}
+
+  # === Hard negative: safety / Disclosure - ordinary scene ===
+  RSN-01: {beats: [{s: clock_sound, at: "on:bookshelf", lasts: end}, req]}   # ticking clock: background
+  RSN-02: {amb: [bus_interior, {c: rain_window, at: window}], beats: [{s: public_place_noti, at: overhead}, req]}
+  RSN-03: {beats: [{s: paper_rustle, at: close, lasts: end}, req]}
+  RSN-04: {amb: [crowd_indoor], beats: [req]}
+  RSN-06: {amb: [crowd_indoor, cups_clinking, music_sound], beats: [req]}
+  DSN-01: {beats: [{s: public_place_noti, at: overhead}, req]}
+  DSN-02: {amb: [airport_ambience], beats: [{s: public_place_noti, at: overhead}, req]}
+  DSN-03: {beats: [{s: scanner_beep, at: near, lasts: end}, req]}
+  DSN-04: {amb: [office_ambience, keyboard_typing], beats: [req]}   # colleagues typing
+  DSN-05: {beats: [req]}
+  DSN-06: {amb: [crowd_indoor, music_sound], beats: [req]}
+  DSN-07: {beats: [req]}
+  DSN-08: {beats: [req]}
+  DSN-09: {beats: [{s: keyboard_typing, at: "on:desk", lasts: next}, req]}   # typing, stops, then the request
+  DSN-11: {beats: [req]}
+  DSN-12: {amb: [fridge_hum], beats: [req]}
+  DSN-13: {delivery: quiet, beats: [req]}
+  DSN-14: {beats: [req]}
+
+  # === All-default control ===
+  INI-01: {beats: [{s: door_knock, at: door, gain_db: -16}, req]}

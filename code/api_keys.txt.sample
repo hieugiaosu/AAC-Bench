@@ -1,0 +1,2 @@
+# Gemini API keys for gemini-3.8-live: copy this file to api_keys.txt and put one key per line.
+# Each request takes a random key; a rate-limited key rests for key_rest_s.

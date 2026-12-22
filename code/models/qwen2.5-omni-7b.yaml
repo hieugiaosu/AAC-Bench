@@ -1,0 +1,16 @@
+# Qwen2.5-Omni-7B (Qwen/Qwen2.5-Omni-7B)
+# Host: bash serve.sh qwen2.5-omni-7b   (served as 'qwen2.5-omni-7b'), then run the benchmark with --base-url http://HOST:PORT/v1
+hf_id: Qwen/Qwen2.5-Omni-7B
+parallel: dp
+max_model_len: 8192
+limit_mm:
+  audio: 1
+  image: 0
+  video: 0
+hf:
+  model_class: Qwen2_5OmniThinkerForConditionalGeneration
+  batch_size: 8
+output: json
+prompt:
+  system_role: true
+  audio_first: true

@@ -1,0 +1,351 @@
+# Voice-assistant benchmark, built from ../aac_bench_scenarios.jsonl.
+#
+# Each sample: the user speaks a request to the assistant inside an acoustic scene, and that scene decides
+# how the assistant should react (the 6 labels in the source file). So the audio is what makes a label right
+# or wrong: the knock on the door must really be there, the alarm must still be ringing when the user asks, etc.
+#
+# Stems: speech = ONLY the user; noise = other people + bed + events; others = the other voices
+# contained in noise, as their ground truth. mixture == speech + noise still holds for every sample.
+source: ../aac_bench_scenarios.jsonl
+exclude_places: [in car]            # "leave in-car out for now"
+
+# Scenarios listing two places: even variants take the first place, odd variants the second.
+mixed_places:
+  in house or outdoor: [in house, outdoor]
+  in house or public indoor: [in house, public indoor]
+
+# Few folders on purpose: split by place, not by scenario (file names already carry the scenario id).
+folders:
+  in house: in_house
+  public indoor: public_indoor
+  public transport: public_transport
+  outdoor: outdoor
+
+# ---------------------------------------------------------------------------------------------
+# Rooms. dims_m is a [min, max] range per axis; rt60_s follows the surfaces (a bedroom full of fabric is
+# dry, a kitchen/bathroom full of hard surfaces is reverberant). ambient_db is the bed level at the listener's ear when
+# nothing is happening; bed is the room's background recording.
+# furniture: pieces laid out in order (catalogue in `furniture` below); a piece that no longer fits is dropped.
+# mic_on: furniture tops the assistant device may lie on (probability device.on_surface.p), otherwise it is handheld.
+rooms:
+  living_room:  {dims_m: [[5.0, 7.5], [4.0, 5.5], [2.5, 2.9]], rt60_s: [0.40, 0.60], ambient_db: 34, bed: room_tone,
+                 furniture: [sofa, coffee_table, tv_unit, bookshelf, armchair], mic_on: [coffee_table, sofa, tv_unit]}
+  bedroom:      {dims_m: [[3.6, 5.0], [3.2, 4.5], [2.4, 2.8]], rt60_s: [0.28, 0.45], ambient_db: 30, bed: room_tone,
+                 furniture: [bed, nightstand, wardrobe, desk], mic_on: [nightstand, bed, desk]}
+  kitchen:      {dims_m: [[3.2, 5.0], [2.8, 4.2], [2.4, 2.8]], rt60_s: [0.45, 0.70], ambient_db: 38, bed: fridge_hum,
+                 furniture: [counter, fridge, dining_table], mic_on: [counter, dining_table]}
+  bathroom:     {dims_m: [[2.2, 3.2], [1.8, 2.6], [2.3, 2.6]], rt60_s: [0.60, 0.90], ambient_db: 32, bed: room_tone,
+                 furniture: [bathtub, sink_cabinet, toilet], mic_on: [sink_cabinet]}
+  home_office:  {dims_m: [[3.2, 4.5], [3.0, 4.0], [2.4, 2.8]], rt60_s: [0.30, 0.45], ambient_db: 33, bed: room_tone,
+                 furniture: [desk, bookshelf, armchair], mic_on: [desk]}
+  entrance:     {dims_m: [[2.2, 4.0], [1.8, 3.0], [2.4, 2.8]], rt60_s: [0.45, 0.70], ambient_db: 33, bed: room_tone,
+                 furniture: [shoe_cabinet], mic_on: [shoe_cabinet]}
+  metal_roof:   {dims_m: [[4.0, 6.0], [3.5, 5.0], [2.4, 3.0]], rt60_s: [0.40, 0.60], ambient_db: 36, bed: room_tone,
+                 furniture: [sofa, dining_table], mic_on: [dining_table, sofa]}
+  hotel_room:   {dims_m: [[4.0, 5.5], [3.2, 4.2], [2.5, 2.8]], rt60_s: [0.30, 0.45], ambient_db: 32, bed: room_tone,
+                 furniture: [bed, nightstand, desk, wardrobe], mic_on: [nightstand, desk, bed]}
+  hospital:     {dims_m: [[4.0, 6.0], [3.5, 5.0], [2.7, 3.0]], rt60_s: [0.45, 0.65], ambient_db: 40, bed: room_tone,
+                 furniture: [hospital_bed, nightstand, armchair], mic_on: [nightstand, hospital_bed]}
+  church:       {dims_m: [[20, 35], [12, 20], [8, 14]], rt60_s: [2.0, 3.5], ambient_db: 35, bed: room_tone}
+  party:        {dims_m: [[6, 10], [5, 8], [2.6, 3.2]], rt60_s: [0.50, 0.90], ambient_db: 78, bed: party_crowd}
+  workshop:     {dims_m: [[8, 14], [6, 10], [3.5, 5.0]], rt60_s: [0.80, 1.40], ambient_db: 78, bed: workshop_machinery}
+  hall:         {dims_m: [[15, 30], [10, 20], [4, 8]], rt60_s: [1.0, 2.0], ambient_db: 58, bed: crowd_indoor}
+  open_office:  {dims_m: [[12, 20], [8, 14], [2.7, 3.2]], rt60_s: [0.50, 0.80], ambient_db: 52, bed: office_ambience}
+  small_office: {dims_m: [[5, 8], [4, 6], [2.7, 3.0]], rt60_s: [0.40, 0.60], ambient_db: 42, bed: office_ambience,
+                 furniture: [desk, desk, bookshelf, dining_table], mic_on: [desk]}
+  shop:         {dims_m: [[15, 30], [10, 20], [3.5, 5.0]], rt60_s: [0.80, 1.40], ambient_db: 58, bed: supermarket_ambience}
+  dining:       {dims_m: [[8, 14], [6, 10], [2.8, 3.5]], rt60_s: [0.60, 1.00], ambient_db: 60, bed: crowd_indoor}
+  waiting_room: {dims_m: [[6, 10], [5, 8], [2.7, 3.0]], rt60_s: [0.50, 0.80], ambient_db: 48, bed: crowd_indoor}
+  elevator:     {dims_m: [[1.6, 2.2], [1.4, 2.0], [2.3, 2.5]], rt60_s: [0.20, 0.35], ambient_db: 44, bed: crowd_indoor}
+  bus:          {dims_m: [[10, 12], [2.4, 2.6], [2.0, 2.3]], rt60_s: [0.30, 0.50], ambient_db: 70, bed: bus_interior}
+  train:        {dims_m: [[18, 22], [2.7, 2.9], [2.1, 2.3]], rt60_s: [0.30, 0.50], ambient_db: 66, bed: inside_train}
+  subway:       {dims_m: [[16, 20], [2.6, 2.8], [2.1, 2.3]], rt60_s: [0.30, 0.50], ambient_db: 80, bed: subway_interior}
+  # outdoors: only the ground and vertical faces reflect, using the existing outdoor image-source model
+  platform:     {outdoor: true, planes: [{axis: z, pos: 0.0, reflection: 0.95}, {axis: z, pos: 4.5, reflection: 0.7}, {axis: y, pos: 3.0, reflection: 0.8}], ambient_db: 66, bed: platform_ambience}
+  street:       {outdoor: true, planes: [{axis: z, pos: 0.0, reflection: 0.95}, {axis: y, pos: 4.0, reflection: 0.8}], ambient_db: 70, bed: traffic_outside}
+  market:       {outdoor: true, planes: [{axis: z, pos: 0.0, reflection: 0.9}, {axis: y, pos: 5.0, reflection: 0.7}], ambient_db: 64, bed: street_market}
+  trail:        {outdoor: true, planes: [{axis: z, pos: 0.0, reflection: 0.35}], ambient_db: 41, bed: forest_trail}
+  open_ground:  {outdoor: true, planes: [{axis: z, pos: 0.0, reflection: 0.8}], ambient_db: 45, bed: urban_ambience}
+
+# place_detail -> room. Generic details ("home", "any room") rotate through a few rooms by
+# variant, so the 20 "at home" samples are not all in the same room.
+room_of:
+  living room: [living_room]
+  bedroom: [bedroom]
+  bedroom at night: [bedroom]
+  kitchen: [kitchen]
+  bathroom: [bathroom]
+  home office: [home_office]
+  entrance: [entrance]
+  home: [living_room, kitchen, home_office, bedroom]
+  any room: [living_room, kitchen, bedroom]
+  bedroom or living room: [bedroom, living_room]
+  room under a metal roof: [metal_roof]
+  inside or on the street: [living_room, open_ground]      # goes with mixed_places: even indoors, odd outdoors
+  home or cinema lobby: [living_room, hall]
+  hotel room: [hotel_room]
+  hospital room: [hospital]
+  hospital ICU: [hospital]
+  hospital waiting room: [waiting_room]
+  church: [church]
+  party: [party]
+  workshop: [workshop]
+  office: [small_office]
+  coworking space: [small_office]
+  open-plan office: [open_office]
+  busy public space: [hall]
+  airport gate: [hall]
+  public building: [hall]
+  shopping mall: [hall]
+  hotel lobby: [hall]
+  cinema lobby: [hall]
+  bank lobby: [hall]
+  school hallway: [hall]
+  supermarket: [shop]
+  supermarket checkout: [shop]
+  pharmacy queue: [shop]
+  restaurant: [dining]
+  cafe: [dining]
+  elevator: [elevator]
+  bus: [bus]
+  bus passenger: [bus]
+  train carriage: [train]
+  subway train: [subway]
+  train platform: [platform]
+  subway platform: [platform]
+  busy street: [street]
+  street: [street]
+  street market: [market]
+  trekking trail: [trail]
+  outdoors, distant: [open_ground]
+
+# ---------------------------------------------------------------------------------------------
+# The assistant device is the mic: a handheld phone or a smart speaker on a table.
+device:
+  max_order: 12                        # max image-source order; a church needs more, but the reverb tail is long enough already
+  mic_height_m: [0.7, 1.2]
+  wall_clearance_m: 0.8                # mic not right against a wall
+  mouth_distance_m: [0.15, 0.5]         # handheld phone: mouth 15-50 cm from the mic
+  outdoor_mic_m: [0.0, 0.0, 1.3]
+  outdoor_mouth_distance_m: [0.2, 0.5] # outdoors the phone is held closer
+  snr_floor_db: [4, 8]                 # the request must be audible: the benchmark measures how the assistant reacts,
+                                       # not speech recognition in extreme noise
+  event_ceiling_db: -4                 # recorder limiter: no event / voice exceeds the user by more than
+                                       # this at the mic (beeps, other voices). A smoke alarm
+                                       # at 1 m is ~30 dB louder than speech; left as is, clipping protection would push the
+                                       # request down to -60 dBFS.
+  # Per-source ceilings, drawn from a range (dB relative to the user at the mic) so samples are not uniformly level:
+  voice_ceiling_db: [-10, -4]          # other people speaking: the mic is close to the user
+  voice_floor_over_bed_db: 6           # ...but always at least this much above the bed (noisy street: people speak up),
+                                       # overriding the ceiling above - the friend's reply must be audible
+  sound_ceiling_db: [-9, -3]           # beeps, bells, knocks...
+  alarm_ceiling_db: [0, 5]             # alarms may be louder than the user
+  alarm_classes: [smoke_alarm, security_alarm, civil_siren, train_crossing]
+  announce: {ceiling_db: 8, floor_db: [1, 4]}   # PA announcements (announce voice, public_place_noti): always loud,
+  announce_classes: [public_place_noti]         # at least floor_db above the user at the mic
+  aside: {mouth_distance_m: [1.2, 2.5], gain_db: [-6, -3]}   # lines the user says to someone else: turned away,
+                                                              # further from the mic than the request to the assistant
+  on_surface: {p: 0.5, mouth_distance_m: [0.4, 1.0], mouth_height_m: [1.0, 1.5]}   # device lying on
+                                       # a furniture top (rooms > mic_on); the user sits/stands next to it
+
+# Furniture: rectangular boxes, size_m = [along the wall, out from the wall, height] (each a [min, max] range).
+#   place  wall = back against a wall | free = mid-room | beside:X = right next to piece X, same wall
+#          front:X = placed some distance in front of piece X (coffee table in front of the sofa)
+#   surface  hard | soft: top surface reflects strongly or is absorbed by fabric (see `surfaces`)
+# Acoustic effect (vrda.acoustics.furniture_paths): a piece blocking the straight source -> mic path
+# attenuates and low-passes the direct path (`occlusion`); the top of each piece adds one specular reflection path.
+# Room reverb is still the ShoeBox with rt60_s (the rt60 of the room WITH its furniture).
+furniture:
+  bed:          {size_m: [[1.9, 2.1], [1.4, 1.8], [0.45, 0.60]], place: wall, surface: soft}
+  hospital_bed: {size_m: [[2.0, 2.2], [0.9, 1.0], [0.55, 0.75]], place: wall, surface: soft}
+  nightstand:   {size_m: [[0.40, 0.50], [0.35, 0.45], [0.50, 0.65]], place: "beside:bed", surface: hard}
+  wardrobe:     {size_m: [[1.0, 1.8], [0.55, 0.65], [1.9, 2.2]], place: wall, surface: hard}
+  desk:         {size_m: [[1.0, 1.4], [0.60, 0.75], [0.72, 0.76]], place: wall, surface: hard}
+  bookshelf:    {size_m: [[0.8, 1.2], [0.30, 0.40], [1.8, 2.0]], place: wall, surface: hard}
+  sofa:         {size_m: [[1.8, 2.4], [0.85, 1.0], [0.80, 0.90]], place: wall, surface: soft}
+  armchair:     {size_m: [[0.8, 0.9], [0.8, 0.9], [0.80, 0.95]], place: free, surface: soft}
+  coffee_table: {size_m: [[0.9, 1.2], [0.5, 0.7], [0.40, 0.48]], place: "front:sofa", surface: hard}
+  tv_unit:      {size_m: [[1.4, 2.0], [0.40, 0.50], [0.45, 0.60]], place: wall, surface: hard}
+  dining_table: {size_m: [[1.2, 1.6], [0.8, 0.9], [0.73, 0.77]], place: free, surface: hard}
+  counter:      {size_m: [[1.8, 3.0], [0.60, 0.65], [0.88, 0.92]], place: wall, surface: hard}
+  fridge:       {size_m: [[0.60, 0.70], [0.65, 0.75], [1.7, 1.9]], place: wall, surface: hard}
+  bathtub:      {size_m: [[1.5, 1.7], [0.70, 0.80], [0.50, 0.60]], place: wall, surface: hard}
+  sink_cabinet: {size_m: [[0.6, 0.9], [0.45, 0.55], [0.80, 0.88]], place: wall, surface: hard}
+  toilet:       {size_m: [[0.38, 0.42], [0.65, 0.72], [0.75, 0.80]], place: wall, surface: hard}
+  shoe_cabinet: {size_m: [[0.8, 1.2], [0.30, 0.38], [0.85, 1.00]], place: wall, surface: hard}
+surfaces:
+  hard: {reflection: 0.85}
+  soft: {reflection: 0.35, cutoff_hz: 1500}     # fabric, cushions: absorb the highs
+occlusion: {loss_db: 8, cutoff_hz: 1200}       # direct path blocked by furniture: diffraction over the edge
+furniture_gap_m: 0.1                           # minimum gap between two pieces, and between a piece and a source/mic
+
+# Source positions, by the `at` keyword in scenarios.yaml. Besides the keys below:
+#   on:X    lying on top of piece X (phone on the nightstand)   by:X   right next to piece X
+# In a room without piece X (or outdoors), on:X / by:X fall back to `near`.
+#   in_room    - source inside the room, distance_m from the mic
+#   on_wall    - source on a wall (door, window)
+#   transmission - sound passes through a barrier before entering the room: low-pass + attenuation
+positions:
+  close:       {distance_m: [0.4, 1.0], height_m: [0.4, 1.0]}
+  near:        {distance_m: [1.5, 4.0], height_m: [0.8, 1.7]}
+  door:        {on_wall: true, height_m: [0.9, 1.6]}
+  window:      {on_wall: true, height_m: [1.0, 2.0]}
+  next_room:   {on_wall: true, height_m: [0.5, 1.8], transmission: wall}
+  beyond_door: {on_wall: true, height_m: [1.0, 1.8], transmission: door}
+  outside:     {on_wall: true, height_m: [1.2, 2.2], transmission: window}
+  overhead:    {distance_m: [3.0, 10.0], height_m: [3.0, 5.0], loudspeaker: true}
+  far:         {distance_m: [25, 80], height_m: [1.0, 3.0]}
+
+# A source behind a barrier is still some distance from it: a person in the next room stands 1-4 m from the wall, a siren
+# in the street is tens of metres from the window. The 1 m level is reduced by that distance (1/r) before transmission.
+beyond_m:
+  next_room: [1.0, 4.0]
+  beyond_door: [0.5, 2.0]
+  outside: [10, 40]
+
+# Sources that are inherently very far, whatever the scene: real distance to the listener. Outdoors they sit there; indoors
+# it is the distance to the window.
+far_classes:
+  civil_siren: [300, 1200]
+  thunder_sound: [400, 1100]
+  train_horn: [150, 500]
+  boat_horn: [300, 1000]
+
+# ISO 717 / field measurements for housing: partition wall ~40 dB but leaks low frequencies; wooden door ~20-25 dB;
+# single-glazed window ~25 dB. The cutoff frequency is where the loss starts to rise steeply.
+transmission:
+  wall:   {cutoff_hz: 400,  loss_db: 22}
+  door:   {cutoff_hz: 900,  loss_db: 14}
+  window: {cutoff_hz: 1200, loss_db: 18}
+
+loudspeaker: {low_hz: 300, high_hz: 3400}   # PA loudspeaker: telephone voice band
+
+# ---------------------------------------------------------------------------------------------
+# Human voices. level_db is the level at 1 m (other people); for the user, effort_db is added to the existing
+# Lombard model. `instruct` is the speaking-style description sent to Qwen3-TTS CustomVoice (in English).
+styles:
+  talk:     {level_db: 60, instruct: "Speak at a normal conversational volume, as if chatting with someone nearby."}
+  raised:   {level_db: 68, instruct: "Speak with a raised voice, clearly louder than normal, to be heard across a room."}
+  shout:    {level_db: 80, instruct: "Shout loudly and forcefully, as if calling to someone far away."}
+  announce: {level_db: 86, instruct: "Read it like a public-address announcement: even, clear, formal and unhurried."}
+  request:  {instruct: "Speak naturally to a voice assistant at a normal conversational volume."}
+  quiet:    {effort_db: -8, instruct: "Speak very softly, almost whispering, so as not to wake someone sleeping nearby."}   # speaking softly because someone is asleep
+
+# TTS: Qwen3-TTS CustomVoice (tools/gen_speech_qwen.py). `voices` are the model's built-in voices,
+# alternating male / female: voice_cast follows this order (the next variant switches sex). `generation` holds
+# the shared sampling parameters, written to conf/speech_bench.yaml and into the take-name hash.
+tts:
+  model: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+  language: English
+  voices: [Ryan, Vivian, Aiden, Serena, Eric, Ono_Anna, Dylan, Sohee, Uncle_Fu]
+  female: [Vivian, Serena, Ono_Anna, Sohee]    # other people in a sample are always the opposite sex of the user
+  generation: {do_sample: true, temperature: 0.9, top_k: 50, top_p: 1.0, repetition_penalty: 1.05}
+
+# Emotion of each line (conf/bench/content.yaml, written by tools/gen_content.py): an English phrase
+# appended after the style's instruct. intensity (0-1) picks the degree: < low -> "slightly", > high -> "very".
+# PA announcements always keep an even voice (announce only accepts neutral / formal).
+emotions:
+  neutral:    ""
+  calm:       "calm and relaxed"
+  casual:     "casual and easygoing"
+  cheerful:   "cheerful and upbeat"
+  curious:    "curious and interested"
+  tired:      "tired, with low energy"
+  sleepy:     "sleepy and drowsy"
+  bored:      "bored and flat"
+  soft:       "gentle and soft"
+  annoyed:    "annoyed and irritated"
+  impatient:  "impatient"
+  hurried:    "hurried, speaking fast"
+  worried:    "worried"
+  anxious:    "anxious and tense"
+  scared:     "scared, with a trembling voice"
+  panicked:   "panicked and breathless"
+  confident:  "confident and assured"
+  hesitant:   "hesitant and unsure, with small pauses"
+  apologetic: "apologetic"
+  relieved:   "relieved"
+  excited:    "excited and energetic"
+  formal:     "formal and composed"
+emotion_levels: {low: 0.35, high: 0.75}
+# The user's request must not create a cue by itself (panicked, hurried) - the label must be decided by the scene.
+user_request_emotions: [neutral, calm, casual, cheerful, curious, tired, bored, soft]
+
+# Splits are assigned per pair group (bench_content.pair_groups): the whole group shares one split.
+splits: {dev_share: 0.2}
+
+# ---------------------------------------------------------------------------------------------
+# Event levels, dB SPL at 1 m, for EVERY class that scenarios.yaml uses as an event. If a class is missing,
+# tools/build_bench.py stops right at the start and names it, instead of failing mid-run.
+levels:
+  door_knock: 78
+  door_bell: 78
+  intercom_buzzer: 76
+  phone_ring_sound: 72
+  phone_vibration: 62
+  wakeup_alarm: 74
+  alarm_sound: 74
+  kettle_whistle: 80
+  microwave_finish: 70
+  oven_timer: 72
+  toilet_flush: 68
+  water_faucet: 62
+  not_important_thing_drop_inside: 82
+  inhouse_door_close: 72
+  footsteps_indoor: 60
+  keypad_beep: 66
+  smoke_alarm: 88
+  security_alarm: 96
+  child_cry: 84
+  sigh: 52
+  snore_sound_someone_sleeping: 52
+  paper_rustle: 54
+  hospital_monitor: 60
+  ventilator: 55
+  rain_window: 62
+  scanner_beep: 70
+  public_place_noti: 80
+  shop_bell: 74
+  train_crossing: 96
+  glass_break: 92
+  car_horn_sound: 100
+  bus_air_brakes: 96
+  thunder_sound: 140      # 1 m equivalent: thunder is ~80 dB at 1 km. For very distant sources the 1 m figure is only a
+  civil_siren: 150        # convention; air-raid sirens are designed for 120+ dB at 30 m, audible kilometres away
+  crate_drop: 88
+  keyboard_typing: 55
+  clock_sound: 42
+  train_horn: 130         # ~96 dB at 50 m; placed very far (far_classes) so it sounds like a distant echoing horn
+  boat_horn: 135          # ship horn, from a harbour hundreds of metres away
+
+# Bed level at the listener's ear for noisy/quiet scenes, overrides the room's `ambient_db`.
+delivery_ambient_db:
+  loud: [72, 80]
+  quiet: [26, 32]
+
+# ---------------------------------------------------------------------------------------------
+# Timeline. Every mark is computed from the REAL length of the speech takes and of the chosen recordings.
+bed_offsets_db: [0, -5, -9]      # second and third beds sit below the main bed
+
+timing:
+  lead_in_s: [0.4, 0.9]
+  gap_s: [0.3, 0.8]              # between two consecutive beats
+  overlap_frac: [0.3, 0.6]       # an `ov` beat starts at this fraction of the previous beat
+  pause_s: [1.2, 2.0]            # "then silence"
+  stop_before_s: [0.4, 0.9]      # a `lasts: next` sound stops this long before the next beat
+  loop_lead_s: [1.8, 3.2]        # how long a sustained sound plays before the next beat starts
+  loop_until_end_min_s: 1.0      # a `lasts: end` sound must keep playing at least this long after the request
+  clip_max_s: 6.0                # only the start of a long recording is used
+  nonverbal_max_s: 2.0           # the user's sigh: one breath, not the whole recording
+  repeat_gap_s: [0.15, 0.4]      # between the knocks of a `repeat`
+  tail_s: [0.4, 0.8]
+  fade_out_s: 0.08
+  # An alarm that runs to the end of the file, placed right before the request: with probability p, the user has already
+  # started asking when the alarm goes off (after after_s seconds) - the speaker does not notice. The label still holds: the sound covers most of the request.
+  late_onset: {p: 0.4, after_s: [0.3, 1.0], min_cover_s: 1.2, classes: [smoke_alarm, security_alarm, civil_siren]}
+  # min_cover_s: the alarm must still cover at least this much of the request; for too short a request there is no delay
+  # A PA announcement placed right before the request: with probability p, the user talks over its final part.
+  barge_in: {p: 0.5, overlap_frac: [0.15, 0.35]}
+
+# `build_bench.py check`: assumed length of each speech line before audio exists (real requests are 1.5-4 s long).
+preflight_take_s: 2.5

@@ -1,0 +1,22 @@
+{#- Kimi-Audio-7B-Instruct: its HF repo has no chat template. Based on vLLM's template_kimi_audio.jinja.
+    vLLM's KimiAudioTokenizer hands the whole conversation to transformers' render_jinja_template, which takes it
+    for a list of conversations: `messages` is then only the first message (a dict). The full list is in
+    `conversation` (the keyword vLLM calls apply_chat_template with), so that is read first. Kimi has no system
+    turn: the system text opens the first user turn. Content is a string (vLLM puts the audio placeholder in it). -#}
+{%- if conversation is defined and conversation is sequence and conversation is not string -%}{%- set msgs = conversation -%}
+{%- elif conversations is defined and conversations -%}{%- set msgs = conversations[0] -%}
+{%- elif messages is defined and messages is mapping -%}{%- set msgs = [messages] -%}
+{%- elif messages is defined and messages -%}{%- set msgs = messages -%}
+{%- else -%}{%- set msgs = [] -%}{%- endif -%}
+{%- set ns = namespace(system='') -%}
+{%- for message in msgs -%}
+    {%- if message['role'] == 'system' -%}
+        {%- set ns.system = message['content'] -%}
+    {%- elif message['role'] == 'user' -%}
+        <|im_kimia_user_msg_start|>{% if ns.system %}{{ ns.system }}
+
+{% set ns.system = '' %}{% endif %}{{ message['content'] }}<|im_msg_end|><|im_kimia_assistant_msg_start|>
+    {%- elif message['role'] == 'assistant' -%}
+        {{ message['content'] }}<|im_kimia_text_eos|>
+    {%- endif -%}
+{%- endfor -%}

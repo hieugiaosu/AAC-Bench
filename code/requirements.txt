@@ -1,0 +1,3 @@
+aiohttp
+pyyaml
+google-genai   # only for gemini-3.8-live

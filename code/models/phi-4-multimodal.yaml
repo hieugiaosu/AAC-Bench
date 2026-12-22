@@ -1,0 +1,26 @@
+# Phi-4-MM (microsoft/Phi-4-multimodal-instruct)
+# Host: bash serve.sh phi-4-multimodal   (served as 'speech'), then run the benchmark with --base-url http://HOST:PORT/v1
+hf_id: microsoft/Phi-4-multimodal-instruct
+parallel: dp
+max_model_len: 8192
+gpu_memory_utilization: 0.8
+limit_mm:
+  audio: 1
+  image: 0
+vllm_args:
+- --trust-remote-code
+- --enable-lora
+- --max-lora-rank
+- '320'
+- --max-loras
+- '1'
+- --lora-modules
+- speech={path}/speech-lora
+- --max-num-seqs
+- '64'
+served_name: speech
+output: json
+prompt:
+  system_role: true
+  audio_first: true
+max_concurrency: 256

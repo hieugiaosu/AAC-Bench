@@ -1,0 +1,17 @@
+# Qwen3-Omni-30B (Qwen/Qwen3-Omni-30B-A3B-Instruct)
+# Host: bash serve.sh qwen3-omni-30b-a3b   (served as 'qwen3-omni-30b-a3b'), then run the benchmark with --base-url http://HOST:PORT/v1
+hf_id: Qwen/Qwen3-Omni-30B-A3B-Instruct
+parallel: tp
+max_model_len: 8192
+gpu_memory_utilization: 0.9
+limit_mm:
+  audio: 1
+  image: 1
+  video: 0
+hf:
+  model_class: Qwen3OmniMoeThinkerForConditionalGeneration
+  batch_size: 8
+output: json
+prompt:
+  system_role: true
+  audio_first: true

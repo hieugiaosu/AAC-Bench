@@ -1,0 +1,20 @@
+# MiMo-V2.6-Flash (XiaomiMiMo/MiMo-V2.6-Flash)
+# Served elsewhere behind an OpenAI-compatible API: set base_url and export the key named by api_key_env.
+# (Self-hosted without a key: drop backend / base_url / api_key_env and pass --base-url.)
+hf_id: XiaomiMiMo/MiMo-V2.6-Flash
+backend: openai_api
+served_name: MiMo-V2.6-Flash
+output: text
+prompt:
+  system_role: true
+  audio_first: true
+max_concurrency: 1024
+think_end: </think>
+max_tokens_policy: 4000
+max_tokens_perception: 2000
+retries: 5
+backoff_s: 20
+timeout_s: 600
+stream: false
+api_key_env: MIMO_API_KEY
+base_url: https://YOUR-ENDPOINT/v1

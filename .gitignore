@@ -1,0 +1,21 @@
+# the dataset (scripts/download_data.sh)
+data/*
+!data/README.md
+# rebuild inputs and outputs (scripts/download_data.sh build, scripts/reproduce_audio.sh)
+data_generation/material/
+data_generation/pipeline/assets/
+data_generation/pipeline/out/
+data_generation/pipeline/.cache/
+data_generation/pipeline/manifests/*
+!data_generation/pipeline/manifests/.keep
+data_generation/pipeline/reports/
+data_generation/pipeline/conf/speech_bench.yaml
+data_generation/pipeline/conf/scene/
+# runs, keys, external code
+code/results/
+code/api_keys.txt
+code/.cache/
+Kimi-Audio/
+__pycache__/
+*.pyc
+.venv/

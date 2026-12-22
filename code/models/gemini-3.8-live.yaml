@@ -1,0 +1,13 @@
+# Gemini-3.8-Live (gemini-3.8-live)
+# Gemini Live API: API keys in code/api_keys.txt (one per line); no --base-url.
+backend: gemini_live
+api_model: gemini-3.8-live
+output: tool
+prompt: {}
+max_concurrency: 0
+retries: 4
+timeout_s: 120
+temperature: 0.0
+sessions_per_key: 3
+key_rest_s: 60
+text_turn: client_content

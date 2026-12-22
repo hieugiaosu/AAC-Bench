@@ -1,0 +1,10 @@
+# Hosting the open models (serve.sh). vLLM for Qwen3-Omni, Qwen2.5-Omni, Phi-4-multimodal; transformers
+# (aacbench.hf_server) for Kimi-Audio and Step-Audio-R1.1. The leaderboard runs used vLLM 0.18.0.
+vllm[audio]>=0.18.0
+transformers
+huggingface_hub
+aiohttp
+soundfile
+librosa
+xgrammar
+jinja2
