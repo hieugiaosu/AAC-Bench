@@ -59,6 +59,8 @@ h1.title b { font-weight: 700; color: var(--accent-ink); }
 .subtitle { color: var(--ink-2); font-size: 18px; max-width: 720px; margin: 0 auto 26px; }
 .authors { font-size: 17px; margin: 0 0 4px; display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2px; }
 .authors span { white-space: nowrap; margin: 0 9px; }
+.authors a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.authors a:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
 .affil { color: var(--ink-2); font-size: 14.5px; margin: 0 0 28px; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 600;
@@ -206,7 +208,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <h1 class="title"><b>AAC-Bench</b>: Benchmarking Audio as Context for Proactive Voice Agents</h1>
   <p class="subtitle">Does the assistant notice the knock at the door, the baby asleep in the next room, or the friend who
     already answered? AAC-Bench measures whether voice agents let the surrounding sound shape how they respond.</p>
-  <p class="authors"><span>The Hieu Pham</span><span>Phuc Huynh</span><span>Long Quan Ton</span><span>Duc Dung Nguyen</span></p>
+  <p class="authors"><span><a href="https://hieugiaosu.github.io/" target="_blank" rel="noopener">The Hieu Pham</a></span><span>Phuc Huynh</span><span>Long Quan Ton</span><span>Duc Dung Nguyen</span></p>
   <p class="affil">Ho Chi Minh City University of Technology, VNU-HCM, Vietnam</p>
   <div class="buttons">
     <a class="btn" id="btn-paper" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper <small id="paper-note"></small></a>
