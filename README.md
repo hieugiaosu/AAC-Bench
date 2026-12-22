@@ -1,4 +1,8 @@
-# AAC-Bench: Audio As Context
+# AAC-Bench: Benchmarking Audio as Context for Proactive Voice Agents
+
+**Accepted to the Findings of AAMAS 2027** (26th International Conference on Autonomous Agents and Multiagent Systems, Hanoi, Vietnam).
+
+The Hieu Pham, Phuc Huynh, Long Quan Ton, Duc Dung Nguyen - Ho Chi Minh City University of Technology, VNU-HCM.
 
 AAC-Bench tests whether a voice assistant takes the **acoustic scene** into account when deciding how to respond.
 Each of the **2254 clips** (16 kHz mono) is a user speaking a request to an assistant inside a scene: a doorbell
